@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>몸으로 치는 골프</title>
+<meta name="claude:search" content="카메라 앞에서 몸으로 스윙하면 공이 날아가는 3D 드라이버 골프 게임. 손 속도, 스윙 템포, 상체 쏠림을 읽어 비거리와 슬라이스, 훅, 드로우 같은 구질로 바꾼다. 카메라가 없으면 손가락으로 당겼다 밀어 친다. 키 큰 소나무 숲, 진달래, 흰 벙커가 있는 오후의 토너먼트 코스가 배경이다. 10구 점수와 탄착 지도, 공이 휜 이유를 보여 준다. body swing golf game, driving range simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--g:#123a22;--d:#0b2415;--w:#fff;--ink:#12200f;--o:#ff4a12;--od:#c93204;--y:#ffd21f;--s:#4d5c48;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#a9d3ee;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,p{margin:0}h1,h2,.big{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.05}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border:0;border-radius:8px;background:var(--w);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.55;cursor:default}.go{background:var(--od);color:#fff}.txt{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:0 8px;font-weight:500}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#v{position:fixed;inset:0}#v canvas{display:block;width:100%;height:100%;touch-action:none}
+.t{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:14px;font-weight:700;line-height:1.2;padding:3px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;background:#fff}.t.f{background:var(--od);color:#fff;transform:translate(-50%,-190%)}.t.g{background:#0b2415c4;color:#fff;font-weight:500}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(24px + var(--st)) max(20px,4vw) calc(20px + var(--sb));pointer-events:none;color:#fff;background:linear-gradient(#0f3a5cc8,#0f3a5c00 38%,#0b241500 56%,#0b2415e8 82%)}
+#home h1{font-size:clamp(44px,11vw,84px);text-shadow:0 2px 14px #0f3a5c88}#home h1+p{margin-top:10px;font-size:18px;max-width:24em;text-shadow:0 1px 6px #0f3a5c}
+#pick{pointer-events:auto;display:grid;gap:10px;max-width:460px}#pick button{min-height:56px;font-size:18px}#pick p{font-size:14px}
+</style>
+<div id="v"><canvas aria-label="3D 골프장 티잉 구역"></canvas></div>
+<section id="home"><div><h1>몸으로 치는 골프</h1><p>빈손으로 스윙하면 공이 날아갑니다. 드라이버 10번, 페어웨이를 노려 보세요.</p></div>
+<div id="pick"><button class="go" id="cam">카메라 앞에서 스윙하기</button><button id="tap">손가락으로 치기</button><p id="camNote">카메라 영상은 이 기기 안에서만 읽고, 저장하거나 보내지 않습니다.</p><p id="best"></p><claude-share></claude-share></div></section>
+<style>
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(12px + var(--st)) 12px 0;pointer-events:none}
+.far #msg .big{font-size:clamp(56px,16vw,110px)}.far #msg p{font-size:clamp(20px,5.6vw,30px)}.chip,#hud button{white-space:nowrap}.chip{background:var(--g);color:#fff;border-radius:8px;padding:8px 12px;line-height:1.2;font-size:14px}.chip .big{display:block;font-size:26px}#hud>div:last-child{display:flex;gap:6px;align-items:stretch}
+#wind{display:flex;align-items:center;gap:8px}#wind svg{width:22px;height:22px}#wind{padding-inline:9px}
+#hud button{pointer-events:auto;background:var(--g);color:#fff;padding:0 10px;font-size:14px;min-width:48px}
+#msg{position:fixed;left:50%;top:21%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;color:#fff;text-shadow:0 2px 10px #0b2415,0 0 3px #0b2415;pointer-events:none}#msg .big{font-size:clamp(34px,9vw,68px)}#msg p{font-size:clamp(16px,4.4vw,22px);font-weight:700}
+#bar{width:min(240px,60vw);height:10px;border-radius:5px;background:#0b2415a8;margin:12px auto 0;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--y)}
+#pip{position:fixed;left:12px;bottom:calc(12px + var(--sb));width:clamp(130px,36vw,240px);border-radius:8px;overflow:hidden;background:var(--d);border:3px solid #fff}#pip.ok{border-color:var(--y)}#pip video,#pip canvas{display:block;width:100%;transform:scaleX(-1)}#pip canvas{position:absolute;inset:0;height:100%}
+#pad{position:fixed;inset:0;pointer-events:none}#pad svg{position:absolute;inset:0;width:100%;height:100%}
+#tools{position:fixed;left:12px;right:12px;bottom:calc(14px + var(--sb));display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none}#tools button{pointer-events:auto;width:52px;padding:0;font-size:22px}#tools #aT{width:auto;min-width:142px;padding:0 14px;font-size:16px}
+</style>
+<div id="hud" hidden><div class="chip"><span id="cnt">1구</span><span class="big" id="score">0점</span></div><div><div class="chip" id="wind"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path id="wa" d="M0-10 7 1H2.5V10H-2.5V1H-7Z" fill="#ffd21f"/></svg><span id="wt"></span></div><button id="snd" aria-pressed="true">소리 켬</button><button id="quit">나가기</button></div></div>
+<div id="msg" aria-live="polite" hidden><div class="big" id="m1"></div><p id="m2"></p><div id="bar" hidden><i></i></div></div>
+<div id="pip" hidden><video playsinline muted></video><canvas></canvas></div>
+<div id="pad" hidden><svg aria-hidden="true"><line id="pl" stroke="#ffd21f" stroke-width="6" stroke-linecap="round"/><line id="pf" stroke="#fff" stroke-width="4" stroke-dasharray="4 8" stroke-linecap="round"/><circle id="pc" r="26" fill="#ffd21f" fill-opacity=".9"/><circle id="ps" r="34" fill="none" stroke="#fff" stroke-width="4"/></svg></div>
+<div id="tools" hidden><button id="aL" aria-label="왼쪽으로 1도 조준">◀</button><button id="aT" aria-label="조준을 가운데로">조준 0°</button><button id="aR" aria-label="오른쪽으로 1도 조준">▶</button></div>
+<style>
+#card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));width:min(560px,calc(100vw - 24px));background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 8px 30px #0b241555}
+#card>div:first-child{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}#card h2{font-size:30px}#card .big{font-size:44px;color:var(--od);white-space:nowrap}#lieT{font-weight:700}#why{margin-top:8px}
+#nums{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:14px;color:var(--s)}#nums b{color:var(--ink)}#card button{width:100%;margin-top:12px}
+</style>
+<section id="card" hidden aria-live="polite"><div><div><h2 id="cN"></h2><span id="lieT"></span></div><span class="big" id="cD"></span></div><p id="why"></p><div id="nums"></div><button class="go" id="next">다음 공</button></section>
+<style>
+#end,#help{position:fixed;inset:0;background:var(--g);color:#fff;overflow-y:auto;padding:calc(24px + var(--st)) max(16px,4vw) calc(28px + var(--sb))}.in{max-width:1000px;margin:auto}
+#end h2{font-size:clamp(28px,6vw,44px)}#total{font-size:clamp(64px,18vw,128px);color:var(--y)}#rec{font-weight:700;font-size:18px}
+#two{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px 40px;margin-top:20px}#map{width:100%;background:#2d5a2f;border-radius:8px}#list{list-style:none;margin:0;padding:0}#list li{display:grid;grid-template-columns:28px minmax(0,1fr) auto 62px;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff2e}#list li b{text-align:right}#list span:nth-child(3){color:#cfe0cf}
+#tip{margin:18px 0;padding:14px 16px;background:#fff;color:var(--ink);border-radius:8px}#tip b{display:block;font-size:18px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.note{font-size:14px;color:#cfe0cf;margin-top:16px;max-width:68ch}
+#help ol{padding-left:1.3em;font-size:18px;max-width:34em}#help li{margin-bottom:12px}#help h2{font-size:clamp(30px,7vw,48px);margin-bottom:16px}#load{margin:14px 0;font-weight:700;min-height:1.5em}#stage{display:block;width:min(100%,420px);margin:4px 0 16px}
+#cen{display:flex;align-items:center;gap:10px;min-height:48px}#cen input{width:22px;height:22px;accent-color:var(--y)}
+@media(max-width:640px){#two{grid-template-columns:minmax(0,1fr)}#map{max-height:46vh}#msg{top:17%}}
+@media(max-height:480px){#card{padding:10px 14px}#card h2{font-size:22px}#card .big{font-size:30px}#card button{margin-top:6px}#msg{top:20%}}
+</style>
+<section id="help" hidden><div class="in"><h2>이렇게 서 주세요</h2>
+<svg id="stage" viewBox="0 0 420 170" role="img" aria-label="휴대폰을 허리 높이에 세우고 2~3미터 떨어져 마주 보고 선 모습"><path d="M0 150H420V170H0Z" fill="#0b2415"/><path d="M34 96H92V150H84V104H42V150H34Z" fill="#8c5a34"/><rect x="58" y="56" width="11" height="40" rx="2.5" fill="#fff"/><path d="M69 76 300 18V150Z" fill="#ffd21f" opacity=".2"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="15"><path d="M296 62 304 96" stroke-width="28"/><path d="M302 104 292 146M308 104 318 146"/><path d="M298 58 276 90" stroke="#ff8a5c" stroke-width="10"/></g><circle cx="292" cy="32" r="13" fill="#ff8a5c"/><path d="M74 160H292M74 160l9-5M74 160l9 5M292 160l-9-5M292 160l-9 5" stroke="#ffd21f" stroke-width="2.5" fill="none"/><text x="183" y="146" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">2~3m</text></svg>
+<ol><li><b>휴대폰을 허리 높이에 세우고</b> 화면을 마주 보고 서세요. 머리부터 무릎까지 보이면 됩니다.</li><li><b>채나 물건은 들지 마세요.</b> 두 손을 모아 쥐고, 팔을 돌릴 공간이 비었는지 살펴 주세요.</li><li>공을 친다고 생각하고 잠깐 멈추면 <b>"삑" 소리</b>가 납니다. 그때 스윙하세요.</li><li>처음 두 번은 몸풀기입니다. 이 스윙이 내 기준이 됩니다.</li></ol>
+<label id="cen"><input type="checkbox" id="lefty">왼손잡이로 칩니다</label><p id="load" role="status"></p><div class="row"><button class="go" id="camGo">카메라 켜기</button><button id="camNo">돌아가기</button></div></div></section>
+<section id="end" hidden><div class="in"><h2>10구 결과</h2><div class="big" id="total"></div><p id="rec"></p><div id="tip"><b id="tH"></b><span id="tB"></span></div><div id="two"><svg id="map" viewBox="-80 -310 160 320" role="img" aria-label="공이 멈춘 자리 지도"></svg><ol id="list"></ol></div>
+<div class="row"><button class="go" id="again">다시 10구 치기</button><button id="home2">처음으로</button></div>
+<p class="note">페이스와 궤도 값은 몸동작을 게임 규칙으로 바꾼 추정치입니다. 실제 클럽을 잰 값이 아니므로 레슨 자료로 쓰지 마세요. 공의 비행은 공기 저항, 양력, 바람을 넣어 계산합니다. 몸동작 인식에는 Google MediaPipe Pose(Apache 2.0)를 씁니다.</p></div></section>
+<script src="three.min.js"></script>
+<script>var T=window.THREE</script>
+<script src="physics.js"></script><script src="swing.js"></script><script src="body.js"></script><script src="golfer.js"></script><script src="scene.js"></script><script src="camera.js"></script><script src="game.js"></script>
+</body></html>
