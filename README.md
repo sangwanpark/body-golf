@@ -1,5 +1,7 @@
 # 몸으로 치는 골프 (No 슬라이스)
 
+**바로 하기:** https://sangwanpark.github.io/body-golf/
+
 카메라 앞에서 빈손으로 스윙하면 공이 날아가는 3D 드라이버 게임입니다. 카메라가 없으면 마우스나 손가락으로 당겼다 밀어 칩니다.
 
 ## 하는 법
@@ -32,6 +34,7 @@ python3 -m http.server 8000
 | `scene.js` | 코스, 나무, 빛, 카메라 움직임 |
 | `golfer.js`, `body.js` | 골퍼의 움직임과 몸 모양 |
 | `pose/` | 동작 인식 모델 |
+| `tests/`, `tools/` | 시험과 골퍼 몸 만들기 도구 |
 
 비거리는 `game.js`의 `release` 함수(마우스)와 `swing.js`의 `toShot` 함수(카메라)에서 바꿉니다.
 
