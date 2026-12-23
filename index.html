@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>몸으로 치는 골프</title>
+<html lang="ko"><head><meta charset="utf-8"><title>몸으로 치는 골프 (No 슬라이스)</title>
 <meta name="claude:search" content="카메라 앞에서 몸으로 스윙하면 공이 날아가는 3D 드라이버 골프 게임. 손 속도, 스윙 템포, 상체 쏠림을 읽어 비거리와 슬라이스, 훅, 드로우 같은 구질로 바꾼다. 카메라가 없으면 손가락으로 당겼다 밀어 친다. 키 큰 소나무 숲, 진달래, 흰 벙커가 있는 오후의 토너먼트 코스가 배경이다. 10구 점수와 탄착 지도, 공이 휜 이유를 보여 준다. body swing golf game, driving range simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -18,11 +18,11 @@ button:disabled{opacity:.55;cursor:default}.go{background:var(--od);color:#fff}.
 #v{position:fixed;inset:0}#v canvas{display:block;width:100%;height:100%;touch-action:none}
 .t{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:14px;font-weight:700;line-height:1.2;padding:3px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;background:#fff}.t.f{background:var(--od);color:#fff;transform:translate(-50%,-190%)}.t.g{background:#0b2415c4;color:#fff;font-weight:500}
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(24px + var(--st)) max(20px,4vw) calc(20px + var(--sb));pointer-events:none;color:#fff;background:linear-gradient(#0f3a5cc8,#0f3a5c00 38%,#0b241500 56%,#0b2415e8 82%)}
-#home h1{font-size:clamp(44px,11vw,84px);text-shadow:0 2px 14px #0f3a5c88}#home h1+p{margin-top:10px;font-size:18px;max-width:24em;text-shadow:0 1px 6px #0f3a5c}
+#home h1{font-size:clamp(44px,11vw,84px);text-shadow:0 2px 14px #0f3a5c88}#home h1 small{font-size:.5em;white-space:nowrap}#home h1+p{margin-top:10px;font-size:18px;max-width:24em;text-shadow:0 1px 6px #0f3a5c}
 #pick{pointer-events:auto;display:grid;gap:10px;max-width:460px}#pick button{min-height:56px;font-size:18px}#pick p{font-size:14px}
 </style>
 <div id="v"><canvas aria-label="3D 골프장 티잉 구역"></canvas></div>
-<section id="home"><div><h1>몸으로 치는 골프</h1><p>빈손으로 스윙하면 공이 날아갑니다. 드라이버 10번, 페어웨이를 노려 보세요.</p></div>
+<section id="home"><div><h1>몸으로 치는 골프 <small>(No 슬라이스)</small></h1><p>빈손으로 스윙하면 공이 날아갑니다. 드라이버 10번, 페어웨이를 노려 보세요.</p></div>
 <div id="pick"><button class="go" id="cam">카메라 앞에서 스윙하기</button><button id="tap">손가락으로 치기</button><p id="camNote">카메라 영상은 이 기기 안에서만 읽고, 저장하거나 보내지 않습니다.</p><p id="best"></p><claude-share></claude-share></div></section>
 <style>
 #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(12px + var(--st)) 12px 0;pointer-events:none}
