@@ -40,6 +40,7 @@
 ```
 node tests/swing.test.js      # 비거리, 구질, 카메라 스윙 판정
 python3 tests/mouse_sim.py    # 마우스 스윙 600번의 구질·캐리 분포 (Playwright 필요)
+python3 tests/screen_test.py  # 화면 회전, 새로고침 뒤 이어하기 (Playwright 필요)
 ```
 
 거리나 구질을 건드리면 **둘 다** 돌린다. 거리만 보고 구질 분포를 확인하지 않아 훅 문제가 생긴 적이 있다. 화면을 바꾸면 PC(1100×750)와 폰(390×800) 크기로 캡처해서 본다.

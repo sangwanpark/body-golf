@@ -23,7 +23,8 @@ function frame(now){raf=0;const dt=cl((now-lastT)/1000,.001,.06),gap=now-lastT;l
  W.pose(th);
  if(flying)go=fly(now)||go;
  go=W.stepCam(dt)||go;W.draw();dirty=false;if(go||mode=='cam'&&(phase=='ready'||phase=='warm'))wake()}
-new ResizeObserver(()=>{W?.resize();wake()}).observe($('v'));
+// 당기는 중이 아니면 안내 점도 새 화면 크기에 맞춘다 (폰을 돌리면 화면 밖에 남았다)
+new ResizeObserver(()=>{W?.resize();if(mode=='tap'&&!g)padIdle();wake()}).observe($('v'));
 const swingTo=(b,d,trail)=>{anim={a:th,b,d:calm?1:d,t:performance.now(),trail};wake()};
 // ---- 안내 문구
 function say(a,b='',bar=false){show('msg',!!a);$('m1').textContent=a||'';$('m2').textContent=b;show('bar',bar)}
@@ -42,8 +43,10 @@ function ready(){clearTimeout(timer);phase='ready';flying=null;show('card',false
  if(mode=='tap'){say(shots.length?'':'당겼다가 밀기',shots.length?'':'화면 아래로 당겼다가 위로 곧게 미세요');padIdle()}
  else{reader.reset();say('자세를 잡으세요','')}
  hud();wake();keep()}
-// 게임 중 새 버전이 떠도 친 공은 남긴다
-function keep(){window.claude?.hot?.snapshot(()=>({shots:shots.map(({path3,...s})=>s),seed,aim:mode=='tap'?aim:0}))}
+// 게임 중 새 버전이 뜨거나 새로고침해도 친 공은 남긴다. 탭을 닫으면 지워진다
+const SAVE='bodygolf-round',state=()=>({shots:shots.map(({path3,...s})=>s),seed,aim:mode=='tap'?aim:0});
+function keep(){window.claude?.hot?.snapshot(state);try{shots.length?sessionStorage.setItem(SAVE,JSON.stringify(state())):sessionStorage.removeItem(SAVE)}catch{}}
+function saved(){try{const d=JSON.parse(sessionStorage.getItem(SAVE));return Array.isArray(d?.shots)?d:null}catch{return null}}
 function startRound(m){mode=m;document.body.classList.toggle('far',m=='cam');if(shots.length>=BALLS)shots=[];if(!shots.length)seed=Date.now()%1e6;W.setLefty(lefty);if(m=='cam'&&!ref){warm=[];phase='warm';show('home',false);show('hud');show('pip');show('tools',false);show('pad',false);wind={x:0,z:0};aim=0;W.aim(0);W.ball([0,.045,0]);W.camTo('tee');reader.reset();say('몸풀기 스윙 2번','평소처럼 편하게 스윙하세요');hud();wake()}else ready()}
 // ---- 친 순간
 function hit(o){ // o: path, face, v0, power, tp, lg (오른손 기준)
@@ -148,5 +151,5 @@ function start(d){if(!W)return;W.camTo('home',{},true);th=thWant=-128;best();wak
  if(back){$('lefty').checked=lefty;show('help');$('load').textContent='카메라 켜기를 한 번 더 눌러 주세요.'}}
 (async()=>{try{const p=await window.claude?.use?.('permissions'),s=await p?.state?.('camera');if(s=='unavailable'||s?.state=='unavailable'){$('camNote').textContent=APP;$('tap').className='go';$('cam').className=''}}catch{}})();
 window.__golf={get s(){return{phase,mode,shots,aim,wind,th,ref,warm}},W,reader,hit,ready,finish,draw(){W.pose(th);W.draw()}};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??saved());
 }
