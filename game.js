@@ -47,7 +47,7 @@ function ready(){clearTimeout(timer);phase='ready';flying=null;show('card',false
 const SAVE='bodygolf-round',state=()=>({shots:shots.map(({path3,...s})=>s),seed,aim:mode=='tap'?aim:0});
 function keep(){window.claude?.hot?.snapshot(state);try{shots.length?sessionStorage.setItem(SAVE,JSON.stringify(state())):sessionStorage.removeItem(SAVE)}catch{}}
 function saved(){try{const d=JSON.parse(sessionStorage.getItem(SAVE));return Array.isArray(d?.shots)?d:null}catch{return null}}
-function startRound(m){mode=m;document.body.classList.toggle('far',m=='cam');if(shots.length>=BALLS)shots=[];if(!shots.length)seed=Date.now()%1e6;W.setLefty(lefty);if(m=='cam'&&!ref){warm=[];phase='warm';show('home',false);show('hud');show('pip');show('tools',false);show('pad',false);wind={x:0,z:0};aim=0;W.aim(0);W.ball([0,.045,0]);W.camTo('tee');reader.reset();say('몸풀기 스윙 2번','평소처럼 편하게 스윙하세요');hud();wake()}else ready()}
+function startRound(m){mode=m;document.body.classList.toggle('far',m=='cam');document.body.classList.toggle('left',lefty);if(shots.length>=BALLS)shots=[];if(!shots.length)seed=Date.now()%1e6;W.setLefty(lefty);if(m=='cam'&&!ref){warm=[];phase='warm';show('home',false);show('hud');show('pip');show('tools',false);show('pad',false);wind={x:0,z:0};aim=0;W.aim(0);W.ball([0,.045,0]);W.camTo('tee');reader.reset();say('몸풀기 스윙 2번','평소처럼 편하게 스윙하세요');hud();wake()}else ready()}
 // ---- 친 순간
 function hit(o){ // o: path, face, v0, power, tp, lg (오른손 기준)
  const g=lefty?-1:1,n=shots.length,r=flight({path:o.path*g,face:o.face*g,v0:o.v0,wx:wind.x,wz:wind.z,aim}),sh=shape(o.path,o.face,o.v0);let st=0;for(let i=n-1;i>=0&&/fairway|green/.test(shots[i].lie);i--)st++;

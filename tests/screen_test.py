@@ -1,4 +1,4 @@
-# 화면을 돌렸을 때의 안내 점과, 새로고침 뒤 이어하기를 확인한다.
+# 화면을 돌렸을 때의 안내 점과, 폰 가로 화면에서 가려지는 것이 없는지, 새로고침 뒤 이어하기를 확인한다.
 # 준비: pip install playwright && playwright install chromium
 # 실행: python3 tests/screen_test.py
 import functools, http.server, os, threading
@@ -32,10 +32,13 @@ with sync_playwright() as p:
 
     def ready():
         pg.wait_for_function("window.__golf && __golf.W")
-        pg.evaluate("__golf.W.draw=()=>{}")  # 그리기는 느리고 여기서는 필요 없다
+        pg.evaluate("window.draw3d??=__golf.W.draw;__golf.W.draw=()=>{}")  # 그리기는 느리고 여기서는 필요 없다
 
     pg.goto(f"http://127.0.0.1:{srv.server_port}/index.html")
     ready()
+    pg.set_viewport_size({"width": 667, "height": 375})
+    ok("가로 첫 화면이 잘리지 않는다", pg.evaluate("pick.getBoundingClientRect().bottom<=innerHeight&&pick.getBoundingClientRect().top>=document.querySelector('#home p').getBoundingClientRect().bottom"))
+    pg.set_viewport_size({"width": 390, "height": 800})
     pg.click("#tap")
     ok("세로 화면 안내 점", pg.evaluate(PAD))
     pg.set_viewport_size({"width": 800, "height": 390})
@@ -52,6 +55,13 @@ with sync_playwright() as p:
 
     pg.evaluate(f"__golf.ready();{SHOT};__golf.ready();{SHOT}")
     before = pg.evaluate("__golf.s.shots.map(s=>[s.pt,s.total])")
+    # 왼쪽, 가운데, 오른쪽으로 간 공 모두 거리표가 결과 카드에 가리지 않아야 한다
+    pg.set_viewport_size({"width": 667, "height": 375})
+    ok("가로 화면에서 조준 버튼이 공을 가리지 않는다", pg.evaluate("tools.hidden=false,aL.getBoundingClientRect().left>innerWidth/2+20"))
+    pg.evaluate("tools.hidden=true;document.getElementById('card').hidden=false")
+    for x in (-25, 0, 25):
+        ok(f"가로 결과 카드가 공을 가리지 않는다 (좌우 {x}m)", pg.evaluate("""x=>{const W=__golf.W;W.mark([x,0,-200],'200m');W.camTo('land',{end:[x,0,-200]},true);draw3d();
+          const a=document.querySelector('.t.f').getBoundingClientRect(),b=document.getElementById('card').getBoundingClientRect();return a.width>0&&a.right<b.left&&a.left>=0}""", x))
     pg.reload()
     ready()
     ok("새로고침해도 친 공이 남는다", pg.evaluate("__golf.s.shots.map(s=>[s.pt,s.total])") == before and len(before) == 2)

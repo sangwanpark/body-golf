@@ -138,7 +138,8 @@ function rig(k,p={}){const tall=c.aspect<.8,a=aimDeg*D;let P,L;
  if(k=='home'){P=tall?V(.55*flip,1.25,6.2):V(.6*flip,1.2,4.6);L=tall?V(-2.2*flip,1.0,-6):V((c.aspect>1.2?-5.6:-2.6)*flip,1.1,-6)}
  else if(k=='tee'){P=tall?V(-.2*flip,1.75,6.6):V(.25*flip,1.75,5.2);L=tall?V(-.1*flip,1.2,-14):V(.15*flip,1.3,-20)}
  else if(k=='fly'){const b=p.ball,q=p.end;P=V(b[0]*.72,Math.max(3.4,b[1]*.62+5.5),Math.min(6.4,b[2]+27));L=V(b[0]*.8+q[0]*.2,b[1]*.72+.6,b[2]*.72+q[2]*.28-4)}
- else if(k=='land'){const q=p.end;P=V(q[0]*.8,11,q[2]+(tall?36:27));L=V(q[0],0,q[2]-7)}
+ // 폰 가로 화면은 결과 카드가 오른쪽에 뜨므로 공을 왼쪽으로 비켜 보여 준다
+ else if(k=='land'){const q=p.end,o=c.aspect>1&&box.clientHeight<=480?6:0;P=V(q[0]*.8+o,11,q[2]+(tall?36:27));L=V(q[0]+o,0,q[2]-7)}
  else{const e=tall?205:150;P=V(0,e,-92);L=V(0,0,-122)}
  if(k=='tee'&&a){const m=new T.Matrix4().makeRotationY(-a);P.applyMatrix4(m);L.applyMatrix4(m)}
  return[P,L]}
